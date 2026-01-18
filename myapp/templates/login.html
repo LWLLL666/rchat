@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户登录</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+        }
+        .login-box {
+            width: 350px;
+            margin: 100px auto;
+            padding: 30px;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,.1);
+        }
+        h2 {
+            text-align: center;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 10px 0;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #409EFF;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        .error {
+            color: red;
+            text-align: center;
+        }
+        .link {
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="login-box">
+    <h2>用户登录</h2>
+
+    <form method="post" action="/login/">
+        {% csrf_token %}
+
+        <input type="text" name="phone" placeholder="手机号（11位）" required>
+        <input type="password" name="password" placeholder="密码" required>
+
+        <button type="submit">登录</button>
+
+        {% if message %}
+            <p class="error">{{ message }}</p>
+        {% endif %}
+    </form>
+
+    <div class="link">
+        <a href="/register/">没有账号？去注册</a>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>人脸登录</title>
+
+    <script src="{% static 'js/jquery.js' %}"></script>
+    <script src="{% static 'js/faceUtile.js' %}"></script>
+
+    <style>
+        body {
+            background: #f5f5f5;
+            font-family: Arial;
+        }
+        .box {
+            width: 400px;
+            margin: 60px auto;
+            background: white;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,.1);
+            text-align: center;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+            background: #409EFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>人脸登录</h2>
+
+    <div id="video"></div>
+
+    <button onclick="faceLogin()">人脸登录</button>
+
+    <p id="msg" style="color:red;"></p>
+
+    <div style="margin-top:10px;">
+        <a href="/login/">账号密码登录</a>
+    </div>
+</div>
+
+<script>
+$(function () {
+    faceUtile.width = 300;
+    faceUtile.height = 300;
+    faceUtile.openVideo("video");
+});
+
+function faceLogin() {
+    let img = faceUtile.getDecode();
+    if (!img) return;
+
+    $.ajax({
+        url: "/face_login/",
+        type: "POST",
+        data: JSON.stringify({ image: img }),
+        contentType: "application/json",
+        success: function (res) {
+            if (res.code === 200) {
+                alert("登录成功！");
+            } else {
+                $("#msg").text(res.message);
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>

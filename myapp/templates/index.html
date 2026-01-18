@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>智能系统首页</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei";
+            background: linear-gradient(120deg, #74ebd5, #9face6);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 800px;
+            margin: 100px auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,.2);
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .btn-group a {
+            display: inline-block;
+            width: 180px;
+            padding: 12px;
+            margin: 10px;
+            text-decoration: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 16px;
+        }
+        .login { background: #409EFF; }
+        .register { background: #67C23A; }
+        .chat { background: #E6A23C; }
+        .data { background: #909399; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>智能交互系统</h1>
+    <p>
+        本系统集成 登录注册、人脸识别、Chatbot 对话、
+        数据分析与可视化 等功能模块
+    </p>
+
+    <div class="btn-group">
+        <a class="login" href="/login/">登录</a>
+        <a class="register" href="/register/">注册</a>
+    </div>
+
+    <div class="btn-group">
+        <a class="chat" href="/chat/">智能对话</a>
+        <a class="data" href="/show/">数据可视化</a>
+    </div>
+</div>
+</body>
+</html>
