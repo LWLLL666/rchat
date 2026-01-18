@@ -25,4 +25,10 @@ urlpatterns = [
     path('face_login/', views.face_login),
     path('register/', views.register),
     path('chat/', views.chat),
+    path("chat/new/", views.chat_new),
+    path("chat/sessions/", views.chat_sessions),
+    path("chat/history/", views.chat_history),
+    path("chat/delete/", views.chat_delete),
+    path("chat/rename/", views.chat_rename),
+    path("chat/stream/", views.chat_stream_view),
 ]

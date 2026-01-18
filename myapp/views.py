@@ -8,12 +8,15 @@ from myapp.service.face import face_login_service
 from myapp.util.ImageUtil import get_image_array
 from myapp.util.DataValidateUtil import *
 from myapp.service.face import register_face_user
-from ollama_qwen import ollama_qwen
 from django.http import StreamingHttpResponse
+from myapp.service.chat import *
+from django.views.decorators.csrf import csrf_exempt
 
 # Create your views here.
 def index(request):
     return render(request, 'index.html')
+
+# -------------------- auth ---------------------
 
 # 手机号 + 密码登录
 def login(request):
@@ -107,13 +110,49 @@ def register(request):
             "register_success": True
         })
 
-# chat
+# -------------------- chat ---------------------
+
 def chat(request):
-    if request.method == 'GET':
-        return render(request, 'chat.html')
-    
-    question = json.loads(request.POST.get('messages'))
-    message = question['question']
-    session_id = request.headers.get('X-Chat-Session-ID')
-    dst=ollama_qwen.my_chat(message,session_id)
-    return StreamingHttpResponse(dst, content_type='text/event-stream')
+    return render(request, 'chat.html')
+
+def chat_new(request):
+    user_id = request.session.get("user_id")
+    session_id = new_chat(user_id)
+    return JsonResponse({"data": {"session_id": session_id}})
+
+
+def chat_sessions(request):
+    user_id = request.session.get("user_id")
+    return JsonResponse({"data": list_chats(user_id)})
+
+
+def chat_history(request):
+    session_id = request.GET.get("session_id")
+    return JsonResponse({"data": load_history(session_id)})
+
+
+@csrf_exempt
+def chat_delete(request):
+    delete_chat(request.POST.get("session_id"))
+    return JsonResponse({"code": 200})
+
+
+@csrf_exempt
+def chat_rename(request):
+    rename_chat(
+        request.POST.get("session_id"),
+        request.POST.get("title")
+    )
+    return JsonResponse({"code": 200})
+
+
+def chat_stream_view(request):
+    q = request.GET.get("q")
+    session_id = request.GET.get("session_id")
+
+    return StreamingHttpResponse(
+        chat_stream(q, session_id),
+        content_type="text/event-stream"
+    )
+
+
