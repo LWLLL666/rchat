@@ -21,9 +21,11 @@ from myapp import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.index, name='index'),        # 首页
+
     path('login/', views.login),
     path('face_login/', views.face_login),
     path('register/', views.register),
+
     path('chat/', views.chat),
     path("chat/new/", views.chat_new),
     path("chat/sessions/", views.chat_sessions),
@@ -31,4 +33,12 @@ urlpatterns = [
     path("chat/delete/", views.chat_delete),
     path("chat/rename/", views.chat_rename),
     path("chat/stream/", views.chat_stream_view),
+
+    path('show/', views.show, name='show'),
+    path('show-message-pie/', views.show_message_pie, name='show_message_pie'),
+    path('show-wordcloud/', views.show_wordcloud, name='show_wordcloud'),
+    path('daily-active/', views.daily_active_view, name='daily_active_view'),
+    path("session-message-pie/", views.session_message_pie_view, name="session_message_pie"),
+    path("wordcloud/", views.wordcloud_view, name="wordcloud"),
+
 ]

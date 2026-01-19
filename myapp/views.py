@@ -11,6 +11,8 @@ from myapp.service.face import register_face_user
 from django.http import StreamingHttpResponse
 from myapp.service.chat import *
 from django.views.decorators.csrf import csrf_exempt
+from datetime import datetime, timedelta
+from myapp.service.show import *
 
 # Create your views here.
 def index(request):
@@ -156,3 +158,36 @@ def chat_stream_view(request):
     )
 
 
+# -------------------- show ---------------------
+
+def show(request):
+    return render(request, 'show_daily.html')
+
+def show_message_pie(request):
+    return render(request, 'show_message_pie.html')
+
+def show_wordcloud(request):
+    return render(request, 'show_wordcloud.html')
+
+# 日活跃用户数量视图
+def daily_active_view(request):
+    user_id = request.session.get("user_id")
+    start_date = request.GET.get("start_time", (datetime.now() - timedelta(days=6)).strftime("%Y-%m-%d"))
+    end_date = request.GET.get("end_time", datetime.now().strftime("%Y-%m-%d"))
+
+    data = get_daily_active_users(user_id, start_date, end_date)
+    return JsonResponse({"data": data})
+
+# 会话消息数量饼图视图
+def session_message_pie_view(request):
+    user_id = request.session.get("user_id")
+    day = request.GET.get("day", datetime.now().strftime("%Y-%m-%d"))
+
+    data = session_message_stat(user_id, day)
+    return JsonResponse({"day": day, "data": data})
+
+# 词云数据视图
+def wordcloud_view(request):
+    user_id = request.session.get("user_id")
+    data = generate_wordcloud_data(user_id)
+    return JsonResponse({"data": data})

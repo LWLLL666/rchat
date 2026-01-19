@@ -35,3 +35,4 @@ def chat_stream(question, session_id):
 
     # 3. 保存 AI 消息
     save_message(session_id, "ai", full_answer)
+

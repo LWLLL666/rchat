@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>会话消息占比</title>
+  <script src="{% static 'js/echarts.min.js' %}"></script>
+  <script src="{% static 'js/jquery.js' %}"></script>
+  <style>
+    #pie-chart {
+      width: 100%;
+      height: 420px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>各会话消息占比（饼图）</h2>
+<div id="pie-chart"></div>
+
+<script>
+$(function () {
+    $.getJSON("{% url 'session_message_pie' %}", function (res) {
+
+        const chart = echarts.init(document.getElementById("pie-chart"));
+
+        chart.setOption({
+            title: {
+                text: '会话消息数量占比',
+                subtext: res.day,
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}<br/>消息数：{c}<br/>占比：{d}%'
+            },
+            legend: {
+                orient: 'vertical',
+                left: 'left'
+            },
+            series: [
+                {
+                    name: '消息数量',
+                    type: 'pie',
+                    radius: '60%',
+                    center: ['50%', '55%'],
+                    data: res.data,
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0
+                        }
+                    }
+                }
+            ]
+        });
+    });
+});
+</script>
+
+</body>
+</html>

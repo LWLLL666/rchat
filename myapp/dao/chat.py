@@ -66,3 +66,29 @@ def get_history(session_id):
         {"role": r[0], "content": r[1]}
         for r in rows
     ]
+
+
+# 根据日期获取消息数量（忽略时间）
+def get_message_count_by_day(session_id, day_str):
+    """
+    session_id: 会话ID
+    day_str: 'YYYY-MM-DD' 格式
+    """
+    sql = """
+    SELECT COUNT(*)
+    FROM chat_message
+    WHERE session_id=%s AND DATE(create_time) = %s
+    """
+    return fetchone(sql, (session_id, day_str))[0]
+
+def get_user_chat_contents(user_id):
+    """
+    获取某用户所有聊天内容（只取用户输入）
+    """
+    sql = """
+    SELECT cm.content
+    FROM chat_message cm
+    JOIN chat_session cs ON cm.session_id = cs.id
+    WHERE cs.user_id = %s AND cm.role = 'user'
+    """
+    return fetchall(sql, (user_id,))

@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>每日活跃用户统计</title>
+  <script src="{% static 'js/echarts.min.js' %}"></script>
+  <script src="{% static 'js/jquery.js' %}"></script>
+  <style>
+    #dau-chart { width: 100%; height: 400px; }
+  </style>
+</head>
+<body>
+
+<h2>每日活跃用户统计</h2>
+<div id="dau-chart"></div>
+
+<script>
+$(document).ready(function() {
+    // 可以传参数 start_time 和 end_time，例如 ?start_time=2026-01-15&end_time=2026-01-19
+    $.getJSON("{% url 'daily_active_view' %}", function(response) {
+        const data = response.data;
+        const days = data.map(d => d.day);
+        const counts = data.map(d => d.sessionsCount);
+
+        const chart = echarts.init(document.getElementById('dau-chart'));
+        chart.setOption({
+            title: { text: '日活跃用户数（DAU）' },
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'category', data: days },
+            yAxis: { type: 'value' },
+            series: [{
+                data: counts,
+                type: 'line',
+                smooth: true,
+                areaStyle: {} // 有渐变填充
+            }]
+        });
+    });
+});
+</script>
+
+</body>
+</html>
