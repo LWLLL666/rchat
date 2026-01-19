@@ -33,6 +33,8 @@ urlpatterns = [
     path("chat/delete/", views.chat_delete),
     path("chat/rename/", views.chat_rename),
     path("chat/stream/", views.chat_stream_view),
+    path("chat/model/config/", views.chat_model_config),
+    path("chat/prompt/config/", views.chat_prompt_config),
 
     path('show/', views.show, name='show'),
     path('show-message-pie/', views.show_message_pie, name='show_message_pie'),

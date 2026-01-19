@@ -107,6 +107,37 @@ button.send {
   color:#fff;
   cursor:pointer;
 }
+
+/* 顶部模型设置栏 */
+.topbar {
+  height:52px;
+  background:#ffffff;
+  border-bottom:1px solid #ddd;
+  display:flex;
+  align-items:center;
+  padding:0 16px;
+  gap:16px;
+  box-sizing:border-box;
+}
+
+.topbar label {
+  font-size:13px;
+  color:#555;
+}
+
+.topbar select,
+.topbar input[type="range"] {
+  height:28px;
+}
+
+.topbar .kb {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  font-size:13px;
+}
+
+
 </style>
 </head>
 
@@ -121,10 +152,96 @@ button.send {
 
   <!-- 右侧 -->
   <div class="chat">
+
+    <!-- 顶部模型设置栏 -->
+    <div class="topbar">
+      <label>
+        模型：
+        <select id="model">
+          <option value="qwen3:1.7b">Qwen3</option>
+          <option value="llama3">LLaMA 3</option>
+        </select>
+      </label>
+
+      <label>
+        Temperature：
+        <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.5">
+        <span id="tempVal">0.5</span>
+      </label>
+
+      <!-- ⭐ Prompt 模板 -->
+      <label>
+        Prompt：
+        <select id="promptTemplate">
+          <option value="default">默认助手</option>
+          <option value="coder">程序员</option>
+          <option value="writer">写作助手</option>
+        </select>
+      </label>
+
+      <button onclick="editPrompt()">编辑</button>
+
+      <div class="kb">
+        <input type="checkbox" id="useKB">
+        <label for="useKB">知识库</label>
+      </div>
+
+      <button onclick="saveModelConfig()">保存</button>
+    </div>
+
+    <!-- 聊天内容 -->
     <div class="messages" id="messages"></div>
+
+    <!-- 输入框 -->
     <div class="input">
       <textarea id="question" rows="2"></textarea>
       <button class="send" onclick="send()">发送</button>
+    </div>
+  </div>
+</div>
+
+<div id="promptModal" style="display:none;
+  position:fixed; inset:0; background:rgba(0,0,0,.4);
+  align-items:center; justify-content:center;">
+
+  <div style="background:#fff; width:720px; padding:20px; border-radius:10px;">
+    <h3 style="margin-top:0;">Prompt 模板设置</h3>
+
+    <div style="margin-bottom:10px;">
+      <label>模板 Key</label>
+      <input id="pt_key" style="width:100%;" />
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label>模板名称</label>
+      <input id="pt_name" style="width:100%;" />
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label>System Prompt</label>
+      <textarea id="pt_system" style="width:100%;height:120px;"></textarea>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label>User Prompt（支持 {question}）</label>
+      <textarea id="pt_user" style="width:100%;height:100px;"></textarea>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label>
+        <input type="checkbox" id="pt_use_history">
+        使用历史对话
+      </label>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label>描述</label>
+      <textarea id="pt_desc" style="width:100%;height:60px;"></textarea>
+    </div>
+
+    <div style="text-align:right;">
+      <button onclick="closePrompt()">取消</button>
+      <button onclick="savePrompt()">保存</button>
     </div>
   </div>
 </div>
@@ -178,6 +295,7 @@ function selectSession(id, el) {
   $(".session").removeClass("active");
   el.addClass("active");
   loadHistory(id);
+  loadModelConfig(id);
 }
 
 /* 删除 */
@@ -251,7 +369,103 @@ function scrollBottom() {
   let box = $("#messages")[0];
   box.scrollTop = box.scrollHeight;
 }
-</script>
 
+// 温度显示
+$("#temperature").on("input", function () {
+  $("#tempVal").text(this.value);
+});
+
+// 保存模型配置
+{% comment %} function saveModelConfig() {
+  if (!currentSessionId) {
+    alert("请先选择会话");
+    return;
+  }
+
+  $.post("/chat/model/config/", {
+    session_id: currentSessionId,
+    model_key: $("#model").val(),
+    temperature: $("#temperature").val(),
+    use_knowledge: $("#useKB").is(":checked") ? 1 : 0
+  }, () => {
+    alert("模型配置已保存");
+  });
+} {% endcomment %}
+
+function saveModelConfig() {
+  if (!currentSessionId) {
+    alert("请先选择会话");
+    return;
+  }
+
+  $.post("/chat/model/config/", {
+    session_id: currentSessionId,
+    model_key: $("#model").val(),
+    temperature: $("#temperature").val(),
+    use_knowledge: $("#useKB").is(":checked") ? 1 : 0,
+    prompt_template_key: $("#promptTemplate").val()
+  }, () => {
+    alert("模型配置已保存");
+  });
+}
+
+function editPrompt() {
+  let key = $("#promptTemplate").val();
+
+  $.get("/chat/prompt/config/", { key }, res => {
+    let p = res.data;
+
+    $("#pt_key").val(p.template_key);
+    $("#pt_name").val(p.template_name);
+    $("#pt_system").val(p.system_prompt);
+    $("#pt_user").val(p.user_prompt);
+    $("#pt_use_history").prop("checked", p.use_history == 1);
+    $("#pt_desc").val(p.discriptor || "");
+
+    $("#promptModal").css("display", "flex");
+  });
+}
+
+function closePrompt() {
+  $("#promptModal").hide();
+}
+
+function savePrompt() {
+  $.post("/chat/prompt/config/", {
+    session_id: currentSessionId,
+    template_key: $("#pt_key").val(),
+    template_name: $("#pt_name").val(),
+    system_prompt: $("#pt_system").val(),
+    user_prompt: $("#pt_user").val(),
+    use_history: $("#pt_use_history").is(":checked") ? 1 : 0,
+    discriptor: $("#pt_desc").val()
+  }, () => {
+    alert("Prompt 模板已保存");
+    closePrompt();
+  });
+}
+
+function loadModelConfig(sessionId) {
+  $.get("/chat/model/config/", { session_id: sessionId }, res => {
+    if (!res.data) return;
+
+    const cfg = res.data;
+
+    // 模型
+    $("#model").val(cfg.model_key);
+
+    // temperature
+    $("#temperature").val(cfg.temperature);
+    $("#tempVal").text(cfg.temperature);
+
+    // 知识库
+    $("#useKB").prop("checked", cfg.use_knowledge == 1);
+
+    // Prompt 模板
+    $("#promptTemplate").val(cfg.prompt_template_key || "default");
+  });
+}
+
+</script>
 </body>
 </html>

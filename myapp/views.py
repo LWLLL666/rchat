@@ -13,6 +13,9 @@ from myapp.service.chat import *
 from django.views.decorators.csrf import csrf_exempt
 from datetime import datetime, timedelta
 from myapp.service.show import *
+from myapp.service.llm import *
+from myapp.service.model import *
+from myapp.service.prompt import *
 
 # Create your views here.
 def index(request):
@@ -148,15 +151,24 @@ def chat_rename(request):
     return JsonResponse({"code": 200})
 
 
+# v1.0.0 硬编码
+# def chat_stream_view(request):
+#     q = request.GET.get("q")
+#     session_id = request.GET.get("session_id")
+
+#     return StreamingHttpResponse(
+#         chat_stream(q, session_id),
+#         content_type="text/event-stream"
+#     )
+
 def chat_stream_view(request):
-    q = request.GET.get("q")
     session_id = request.GET.get("session_id")
+    q = request.GET.get("q")
 
     return StreamingHttpResponse(
-        chat_stream(q, session_id),
+        chat_stream_service(session_id, q),
         content_type="text/event-stream"
     )
-
 
 # -------------------- show ---------------------
 
@@ -191,3 +203,50 @@ def wordcloud_view(request):
     user_id = request.session.get("user_id")
     data = generate_wordcloud_data(user_id)
     return JsonResponse({"data": data})
+
+# -------------------- chat model config ---------------------
+@csrf_exempt
+def chat_model_config(request):
+    """
+    保存 / 获取模型配置
+    """
+
+    if request.method == "POST":
+        update_model_config(
+            session_id=request.POST.get("session_id"),
+            model_key=request.POST.get("model_key"),
+            temperature=request.POST.get("temperature"),
+            use_knowledge=request.POST.get("use_knowledge"),
+            prompt_template_key=request.POST.get("prompt_template_key"),
+        )
+        return JsonResponse({"code": 0, "msg": "ok"})
+
+    if request.method == "GET":
+        session_id = request.GET.get("session_id")
+        data = get_session_model(session_id)
+        return JsonResponse({"code": 0, "data": data})
+
+    return JsonResponse({"code": 405, "msg": "method not allowed"})
+
+    
+def chat_prompt_config(request):
+    """
+    保存提示语配置
+    """
+    if request.method == "POST":
+        update_session_prompt(
+            session_id=request.POST.get("session_id"),
+            template_key=request.POST.get("prompt_template_key"),
+            template_name=request.POST.get("template_name"),
+            system_prompt=request.POST.get("system_prompt"),
+            user_prompt=request.POST.get("user_prompt"),
+            use_history=request.POST.get("use_history"),
+            discriptor=request.POST.get("discriptor"),
+        )
+        return JsonResponse({"code": 200})
+    """
+    获取提示语配置（会话切换时回显）
+    """
+    if request.method == "GET":
+        data = get_key_prompt(request.GET.get("key"))
+        return JsonResponse({"data": data})
